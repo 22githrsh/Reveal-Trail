@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Color Reveal Hero</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: #000;
+      font-family: system-ui, -apple-system, "SF Pro Text", "Segoe UI", sans-serif;
+      overflow: hidden;
+    }
+
+    .hero {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* ORIGINAL COLOR BG (hidden initially under grayscale layer) */
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: url("https://i.pinimg.com/736x/78/f6/40/78f6400e1926e5a0730451e1fc2e0463.jpg");
+      background-size: contain;
+      background-position: center;
+      z-index: 0;
+    }
+
+    /* GRAYSCALE OVERLAY (we will erase this with brush) */
+    #bwLayer {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .hero-copy {
+      position: absolute;
+      top: 12vh;
+      left: 7vw;
+      color: white;
+      z-index: 3;
+      font-size: 1rem;
+      line-height: 1.5;
+      max-width: 260px;
+    }
+
+    /* SCROLLING TEXT */
+    .ticker {
+      position: absolute;
+      bottom: 8vh;
+      left: 0;
+      width: 100%;
+      overflow: hidden;
+      z-index: 3;
+      pointer-events: none;
+    }
+    .ticker-track {
+      display: inline-block;
+      white-space: nowrap;
+      animation: scroll 12s linear infinite;
+    }
+    .ticker-text {
+      font-family: "Georgia", serif;
+      font-style: italic;
+      font-size: clamp(3rem, 10vw, 6.5rem);
+      color: #d6ff28;
+      padding-right: 3rem;
+    }
+    @keyframes scroll {
+      from { transform: translateX(0); }
+      to { transform: translateX(-50%); }
+    }
+  </style>
+</head>
+<body>
+
+<section class="hero" id="hero">
+  <canvas id="bwLayer"></canvas>
+
+  <div class="hero-copy">
+    Behind every clean layout<br>lies a designer’s storm
+  </div>
+
+  <div class="ticker">
+    <div class="ticker-track">
+      <span class="ticker-text">Seedhe Maut</span>
+      <span class="ticker-text">Seedhe Maut</span>
+      <span class="ticker-text">Seedhe Maut</span>
+      <span class="ticker-text">Seedhe Maut</span>
+    </div>
+  </div>
+</section>
+
+<script>
+const hero = document.getElementById("hero");
+const canvas = document.getElementById("bwLayer");
+const ctx = canvas.getContext("2d");
+
+function resize() {
+  const rect = hero.getBoundingClientRect();
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = rect.width * dpr;
+  canvas.height = rect.height * dpr;
+  canvas.style.width = rect.width + "px";
+  canvas.style.height = rect.height + "px";
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+  // full grayscale overlay
+  ctx.filter = "grayscale(1)";
+  ctx.globalCompositeOperation = "source-over";
+  ctx.drawImage(bg, 0, 0, rect.width, rect.height);
+
+  // now future erasing reveals COLOR
+  ctx.globalCompositeOperation = "destination-out";
+}
+
+let bg = new Image();
+bg.src = "https://i.pinimg.com/1200x/22/1a/70/221a70c4eabf4cd380d7df096d0a40bf.jpg";
+bg.onload = () => resize();
+window.addEventListener("resize", resize);
+
+let prev = null;
+hero.addEventListener("mousemove", (e) => {
+  const r = hero.getBoundingClientRect();
+  const x = e.clientX - r.left;
+  const y = e.clientY - r.top;
+
+  if (!prev) prev = { x, y };
+
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  ctx.lineWidth = 90;      // brush size
+  ctx.beginPath();
+  ctx.moveTo(prev.x, prev.y);
+  ctx.lineTo(x, y);
+  ctx.stroke();
+
+  prev = { x, y };
+});
+
+hero.addEventListener("mouseleave", () => prev = null);
+</script>
+
+</body>
+</html>
